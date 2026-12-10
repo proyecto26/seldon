@@ -22,7 +22,7 @@ Works out of the box as an inline skill in **Claude Code, OpenAI Codex, Cursor, 
 
 ## Skill
 
-This plugin ships one skill: **Seldon**, with three pluggable judges.
+This plugin ships one skill: **Seldon**, with four pluggable judges (Anthropic, OpenAI, Codex, Grok) and an inline fallback.
 
 ### Seldon (The Reviewer)
 
