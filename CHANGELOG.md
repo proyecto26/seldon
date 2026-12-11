@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.2 — 2026-12-10
 
 ### Fixed
 - `anthropic.sh` and `openai.sh` now validate the verdict against `seldon.schema.json` (with `jsonschema`, or the same dependency-free checker `codex.sh` and `grok.sh` use) and reject `NaN`/`Infinity` and non-object JSON. Before, any parseable JSON was printed as the verdict, for example `{"verdict": "maybe"}`.
