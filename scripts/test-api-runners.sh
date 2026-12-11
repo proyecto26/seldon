@@ -96,7 +96,8 @@ for p in anthropic openai; do
   grep -q "test-key" "$FAKE_BODY" && bad "$p: API key stays out of the body" || ok "$p: API key stays out of the body"
 
   run $p FAKE_MODE=ok JUDGE_MODEL=my-model -- "$plan"; body_has "$p: JUDGE_MODEL overrides the model" 'b["model"] == "my-model"'
-  run $p FAKE_MODE=ok -- --focus safety "$plan"; body_has "$p: --focus reaches the prompt" '"safety" in json.dumps(b).lower()'
+  run $p FAKE_MODE=ok -- --focus safety "$plan"; body_has "$p: --focus reaches the prompt" '"Focus: safety." in json.dumps(b) and "hallucination controls" in json.dumps(b)'
+  run $p FAKE_MODE=ok -- "$plan"; body_has "$p: default focus is balanced" '"Focus: balanced." in json.dumps(b) and "hallucination controls" not in json.dumps(b)'
   run $p FAKE_MODE=ok -- "$plan" "$fixture"; body_has "$p: supporting files reach the prompt" '"sample_verdict.json" in json.dumps(b)'
   run $p FAKE_MODE=fenced -- "$plan"; expect_verdict "$p: fenced verdict is unwrapped"
 

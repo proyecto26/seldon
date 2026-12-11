@@ -86,8 +86,9 @@ $schema"
 # --- Request (prompts go through temp files and the body through stdin, so large
 # plans cannot hit the command-line or environment size limit) ---
 # macOS mktemp ignores $TMPDIR (it uses the per-user /var/folders directory), which
-# sandboxes often block; honour $TMPDIR when it is set and usable.
-tmpfile() { mktemp "${TMPDIR:-/tmp}"/seldon.XXXXXXXX 2>/dev/null || mktemp; }
+# sandboxes often block; honour $TMPDIR when it is set and usable, else use the
+# system default (GNU mktemp honours $TMPDIR, so it is unset for the fallback).
+tmpfile() { mktemp "${TMPDIR:-/tmp}"/seldon.XXXXXXXX 2>/dev/null || env -u TMPDIR mktemp; }
 system_file="$(tmpfile)"; user_file="$(tmpfile)"; content_file="$(tmpfile)"
 trap 'rm -f "$system_file" "$user_file" "$content_file"' EXIT
 printf '%s' "$system_prompt" > "$system_file"
@@ -175,13 +176,6 @@ def fallback_errors(node, inst, path, root):
     if isinstance(inst, list) and "items" in node:
         for i, item in enumerate(inst):
             yield from fallback_errors(node["items"], item, f"{path}[{i}]", root)
-
-try:
-    from jsonschema import Draft202012Validator
-    errors = [f"{'.'.join(str(p) for p in e.path) or '<root>'}: {e.message}"
-              for e in Draft202012Validator(schema).iter_errors(data)]
-except ImportError:
-    errors = list(fallback_errors(schema, data, "", schema))
 
 try:
     from jsonschema import Draft202012Validator
